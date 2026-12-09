@@ -26,7 +26,7 @@
   --accent:#5CE1E6;    /* diamond */
   --gold:#FFD34D;
   --danger:#FF7B7B;
-  --b-meal:#5CE1E6; --b-work:#4F86F7; --b-fam:#9CC8FF; --b-bonus:#FFD34D;
+  --b-meal:#5CE1E6; --b-work:#4F86F7; --b-fam:#9CC8FF; --b-read:#6EE7A0; --b-bonus:#FFD34D;
   --on-hi:#06122E;
   --scrim:rgba(3,10,30,.7);
   --pix:'Press Start 2P','Courier New',ui-monospace,monospace;
@@ -93,7 +93,7 @@ h1,h2,h3{margin:0;font-family:var(--pix);font-weight:400;line-height:1.35}
 .btn{display:block;width:100%;padding:12px;font-size:24px;margin-top:18px}
 .btn.danger{background:#B13A4A;margin-top:12px}
 /* log slots */
-.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 10px}
+.slots{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:4px 0 10px}
 .slot{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px 10px;background:var(--btn);border:4px solid var(--dark);box-shadow:inset 4px 4px 0 rgba(255,255,255,.3),inset -4px -4px 0 rgba(0,0,0,.3);text-align:center;font-size:20px;line-height:1.05;text-shadow:2px 2px 0 rgba(6,18,46,.6)}
 .slot svg{width:40px;height:40px;filter:drop-shadow(3px 3px 0 rgba(6,18,46,.6))}
 /* rows */
@@ -105,6 +105,7 @@ h1,h2,h3{margin:0;font-family:var(--pix);font-weight:400;line-height:1.35}
 .r-note{color:var(--muted);font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .r-kcal{font-family:var(--pix);font-size:11px;white-space:nowrap;color:var(--accent)}
 .r-kcal.fam{color:var(--b-fam)}
+.r-kcal.read{color:var(--b-read)}
 .r-kcal.game{color:var(--gold)}
 /* warnings, timer */
 .warn{background:rgba(255,211,77,.13);border:3px solid var(--gold);padding:8px 10px;font-size:20px;margin-top:12px}
@@ -175,29 +176,30 @@ var clone=function(x){return JSON.parse(JSON.stringify(x))};
 
 /* BANK-ENGINE-START */
 /* Gaming Time Bank engine: pure functions, no DOM or app state. */
-var BANK_RULES={meal:10,work:30,fam:1,mult:1.25,mealCap:3,workCap:2,needM:2,needW:1,needF:30,minWork:30,cap:180,capMin:60,capMax:300};
+var BANK_RULES={meal:10,work:30,fam:1,read:1,mult:1.25,mealCap:3,workCap:2,needM:2,needW:1,needF:30,minWork:30,cap:180,capMin:60,capMax:300};
 function bankNum(v){v=Number(v);return isFinite(v)&&v>0?v:0}
 function isHealthyMeal(e){return !!e&&e.kind==='food'&&e.healthy===true}
 function isLegitWorkout(e,R){
   R=R||BANK_RULES;
   return !!e&&e.kind==='ex'&&bankNum(e.mins)*(bankNum(e.qty)||1)>=R.minWork&&(e.intensity==='moderate'||e.intensity==='vigorous');
 }
-/* Earned = [(min(M,3) x 10) + (min(W,2) x 30) + (F x 1)] x C, C = 1.25 when M>=2, W>=1, F>=30 */
+/* Earned = [(min(M,3) x 10) + (min(W,2) x 30) + (F x 1) + (reading min x 1)] x C, C = 1.25 when M>=2, W>=1, F>=30 */
 function calculateDailyGamingBank(entries,R){
   R=R||BANK_RULES;
-  var M=0,W=0,F=0,spent=0;
+  var M=0,W=0,F=0,RD=0,spent=0;
   (entries||[]).forEach(function(e){
     if(!e)return;
     if(isHealthyMeal(e))M++;
     else if(isLegitWorkout(e,R))W++;
     else if(e.kind==='fam')F+=Math.round(bankNum(e.mins));
+    else if(e.kind==='read')RD+=Math.round(bankNum(e.mins));
     else if(e.kind==='game')spent+=Math.round(bankNum(e.mins));
   });
   var mC=Math.min(M,R.mealCap),wC=Math.min(W,R.workCap);
-  var nutrition=mC*R.meal,exercise=wC*R.work,family=F*R.fam,base=nutrition+exercise+family;
+  var nutrition=mC*R.meal,exercise=wC*R.work,family=F*R.fam,reading=RD*(R.read===undefined?1:R.read),base=nutrition+exercise+family+reading;
   var balanced=M>=R.needM&&W>=R.needW&&F>=R.needF,mult=balanced?R.mult:1;
   var earned=Math.round(base*mult);
-  return {meals:M,workouts:W,familyMins:F,mealsCounted:mC,workoutsCounted:wC,
+  return {meals:M,workouts:W,familyMins:F,readMins:RD,reading:reading,mealsCounted:mC,workoutsCounted:wC,
     nutrition:nutrition,exercise:exercise,family:family,base:base,
     balanced:balanced,multiplier:mult,bonus:earned-Math.round(base),earned:earned,spent:spent};
 }
@@ -292,6 +294,7 @@ function px(rows,pal){
   return '<svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">'+r+'</svg>';
 }
 var PIX={
+  book:px(['.bbbbbb.','bwwbwwwb','bwwbwwwb','bwwbwwwb','bwwbwwwb','bwwbwwwb','.bbbbbb.','........'],{b:'#6EE7A0',w:'#F2FAFF'}),
   apple:px(['...bgg..','.rrbrrr.','rwrrrrrr','rrrrrrrr','rrrrrrrr','rrrrrrrr','.rrrrrr.','..rr.rr.'],{r:'#FF5A5A',w:'#FFC2C2',b:'#7A4A21',g:'#5BD36B'}),
   bolt:px(['....yyy.','...yyy..','..yyy...','.yyyyyy.','....yy..','...yy...','..yy....','..y.....'],{y:'#FFD34D'}),
   heart:px(['.rr..rr.','rwrrrrrr','rrrrrrrr','rrrrrrrr','.rrrrrr.','..rrrr..','...rr...','........'],{r:'#FF6F91',w:'#FFD0DC'}),
@@ -312,7 +315,7 @@ function bankHTML(){
   if(r.workouts<R.needW)need.push('a workout');
   if(r.familyMins<R.needF)need.push((R.needF-r.familyMins)+' min of family time');
   var needTxt=need.join(need.length>2?', ':' and ').replace(/, ([^,]*)$/,', and $1');
-  var segs=[['meal',r.nutrition,'Meals'],['work',r.exercise,'Exercise'],['fam',r.family,'Family'],['bonus',r.bonus,'Bonus']];
+  var segs=[['meal',r.nutrition,'Meals'],['work',r.exercise,'Exercise'],['fam',r.family,'Family'],['read',r.reading,'Reading'],['bonus',r.bonus,'Bonus']];
   var stack='<div class="stack" role="img" aria-label="Earned '+r.earned+' minutes">'+
     (r.earned>0?segs.filter(function(x){return x[1]>0}).map(function(x){return '<i style="flex:'+x[1]+';background:var(--b-'+x[0]+')"></i>'}).join(''):'')+'</div>';
   var legend='<div class="bk-legend">'+segs.map(function(x){return '<span><i style="background:var(--b-'+x[0]+')"></i>'+x[2]+' '+fmt(x[1])+'</span>'}).join('')+'</div>';
@@ -335,7 +338,7 @@ function bankHTML(){
 }
 function logButtons(){
   return '<section class="group"><div class="ghead"><h2>Log something</h2></div>'+
-    '<div class="slots"><button class="slot" data-act="addmeal">'+PIX.apple+'Healthy meal</button><button class="slot" data-act="addex">'+PIX.bolt+'Exercise</button><button class="slot" data-act="famlog">'+PIX.heart+'Family time</button></div></section>';
+    '<div class="slots"><button class="slot" data-act="addmeal">'+PIX.apple+'Healthy meal</button><button class="slot" data-act="addex">'+PIX.bolt+'Exercise</button><button class="slot" data-act="famlog">'+PIX.heart+'Family time</button><button class="slot" data-act="readlog">'+PIX.book+'Reading</button></div></section>';
 }
 function rowHTML(e,r){
   var R=BANK_RULES,name,sub='',val,cls;
@@ -343,6 +346,7 @@ function rowHTML(e,r){
     var idx=0,n=0;(S.log[cur]||[]).forEach(function(x){if(isHealthyMeal(x)){n++;if(x===e)idx=n}});
     if(idx>R.mealCap){val='0 min';sub='Only '+R.mealCap+' meals a day earn minutes'}}
   else if(e.kind==='ex'){name='Exercise · '+fmt(e.mins)+' min';sub=(e.intensity||'light')+(isLegitWorkout(e)?'':' · not enough to earn yet');val=isLegitWorkout(e)?'+'+R.work+' min':'0 min';cls=''}
+  else if(e.kind==='read'){name=e.note?'Reading \u00b7 '+e.note:'Reading';val='+'+fmt(bankNum(e.mins)*BANK_RULES.read)+' min';cls='read';sub=fmt(bankNum(e.mins))+' min of independent reading'}
   else if(e.kind==='fam'){name=e.note||'Family time';sub=e.note?'Family time':'';val='+'+fmt(bankNum(e.mins))+' min';cls='fam'}
   else {name=e.name||'Gaming';sub=e.note||'';val='−'+fmt(bankNum(e.mins))+' min';cls='game'}
   return '<button class="row" data-act="editentry" data-id="'+e.id+'"><span class="r-main"><span class="r-name">'+esc(name)+'</span>'+(sub?'<span class="r-note">'+esc(sub)+'</span>':'')+'</span><span class="r-kcal '+cls+'">'+val+'</span></button>';
@@ -410,6 +414,18 @@ function openMealEdit(id){
   openSheet('<div class="sh-head"><h2>Healthy meal</h2><button class="x" data-act="close" aria-label="Close">×</button></div>'+
     '<p class="small" style="margin-top:0">Logged as a healthy meal. Remove it if it was a mistake.</p><button class="btn danger" data-act="mndel">Remove this meal</button>');
 }
+function openRead(id){
+  var e=id?findEntry(id):null,v=e?Math.round(bankNum(e.mins)):20;
+  sh={type:'mins',kind:'read',id:id||null};
+  var segs=[15,20,30,45].map(function(q){return '<button data-act="mnpreset" data-m="'+q+'" class="'+(q===v?'on':'')+'">'+q+'m</button>'}).join('');
+  openSheet('<div class="sh-head"><h2>'+(e?'Edit reading time':'Log reading time')+'</h2><button class="x" data-act="close" aria-label="Close">\u00d7</button></div>'+
+    '<p class="small" style="margin-top:0">Independent reading for fun or for yourself. Each minute earns '+BANK_RULES.read+' gaming minute.</p>'+
+    '<div class="seg" id="mnseg" style="margin-top:14px">'+segs+'</div>'+
+    '<label class="f" for="mn-mins">Minutes</label><input id="mn-mins" type="number" inputmode="numeric" min="1" value="'+v+'">'+
+    '<label class="f" for="mn-note">What you read <span class="opt">(optional)</span></label><input id="mn-note" value="'+esc(e?e.note:'')+'" placeholder="Book or chapter" autocomplete="off">'+
+    '<div class="err" id="sh-err"></div><button class="btn" style="margin-top:6px" data-act="mnsave">'+(e?'Save changes':'Log reading')+'</button>'+
+    (e?'<button class="btn danger" data-act="mndel">Delete</button>':''));
+}
 function openFam(id){
   var e=id?findEntry(id):null,v=e?Math.round(bankNum(e.mins)):30;
   sh={type:'mins',kind:'fam',id:id||null};
@@ -461,6 +477,7 @@ function openGoal(){
       '<li>Healthy meal: '+R.meal+' min each, up to '+R.mealCap+' a day</li>'+
       '<li>Exercise of '+R.minWork+'+ min at moderate or vigorous effort: '+R.work+' min each, up to '+R.workCap+' a day</li>'+
       '<li>Family time: '+R.fam+' min per minute</li>'+
+      '<li>Independent reading: '+R.read+' min per minute</li>'+
       '<li>Balanced day ('+R.needM+' healthy meals, '+R.needW+' workout and '+R.needF+' min of family time): the whole day’s minutes × '+R.mult+'</li>'+
       '<li>Editing or deleting anything recalculates the day right away.</li></ul>'+
     '<div class="err" id="sh-err"></div><button class="btn" style="margin-top:6px" data-act="goalsave">Save</button>'+backupHTML()+
@@ -500,10 +517,11 @@ function act(a,t){
       toast(n>BANK_RULES.mealCap?'Logged. Only '+BANK_RULES.mealCap+' meals a day earn minutes.':'Healthy meal logged. '+(r&&!r.before?r.endBalance:0)+' min available.');break;}
     case 'addex': openEx(null);break;
     case 'famlog': openFam(null);break;
+    case 'readlog': openRead(null);break;
     case 'cashin': openCash(null);break;
     case 'editentry':{
       var fe=findEntry(d.id);if(!fe)break;
-      if(fe.kind==='fam')openFam(d.id);else if(fe.kind==='game')openCash(d.id);else if(fe.kind==='ex')openEx(d.id);else openMealEdit(d.id);break;}
+      if(fe.kind==='fam')openFam(d.id);else if(fe.kind==='read')openRead(d.id);else if(fe.kind==='game')openCash(d.id);else if(fe.kind==='ex')openEx(d.id);else openMealEdit(d.id);break;}
     case 'mnpreset':
       $('#mn-mins').value=d.m;
       document.querySelectorAll('#mnseg button').forEach(function(b){b.classList.toggle('on',b===t)});break;
@@ -516,8 +534,9 @@ function act(a,t){
       var wasNew=!sh.id,ee=wasNew?null:findEntry(sh.id);
       if(ee){ee.mins=em;ee.intensity=sh.inte}
       else push({id:uid(),kind:'ex',name:'Exercise',kcal:0,qty:1,mins:em,intensity:sh.inte,at:Date.now()});
+      var exInte=sh.inte;
       save();closeSheet();render();
-      var ok=isLegitWorkout({kind:'ex',mins:em,intensity:sh.inte});
+      var ok=isLegitWorkout({kind:'ex',mins:em,intensity:exInte});
       toast(ok?'Exercise logged. +'+BANK_RULES.work+' gaming min.':'Logged, but it needs '+BANK_RULES.minWork+'+ min at moderate or vigorous to earn minutes.');break;}
     case 'gmode':{
       sh.mode=d.v==='timer'?'timer':'log';
@@ -529,13 +548,14 @@ function act(a,t){
       if(!mm){sheetErr('Enter the minutes.');break}
       if(mm>1440){sheetErr('That’s more than a whole day. Check the minutes.');break}
       var mnote=(($('#mn-note')||{}).value||'').trim().slice(0,120),mk=sh.kind,isNew=!sh.id;
-      if(!isNew){var me=findEntry(sh.id);if(me){me.mins=mm;if(mk==='fam')me.note=mnote;else me.name=mnote||'Gaming'}}
-      else push(mk==='fam'?{id:uid(),kind:'fam',name:'Family time',kcal:0,qty:1,mins:mm,note:mnote,at:Date.now()}
+      if(!isNew){var me=findEntry(sh.id);if(me){me.mins=mm;if(mk==='fam'||mk==='read')me.note=mnote;else me.name=mnote||'Gaming'}}
+      else push(mk==='read'?{id:uid(),kind:'read',name:'Reading',kcal:0,qty:1,mins:mm,note:mnote,at:Date.now()}
+                         :mk==='fam'?{id:uid(),kind:'fam',name:'Family time',kcal:0,qty:1,mins:mm,note:mnote,at:Date.now()}
                          :{id:uid(),kind:'game',name:mnote||'Gaming',kcal:0,qty:1,mins:mm,note:'',at:Date.now()});
       var late=mk==='game'&&cur===todayKey&&inCurfew();
       save();closeSheet();render();
       var after=bankDay(cur);
-      toast(mk==='fam'?(isNew?'Logged '+mm+' min of family time':'Saved'):('Logged '+mm+' min. '+(after&&!after.before?after.endBalance:0)+' min left.'+(late?' It’s close to bedtime, sleep well.':'')));
+      toast(mk==='read'?(isNew?'Logged '+mm+' min of reading. +'+mm+' gaming min.':'Saved'):mk==='fam'?(isNew?'Logged '+mm+' min of family time':'Saved'):('Logged '+mm+' min. '+(after&&!after.before?after.endBalance:0)+' min left.'+(late?' It’s close to bedtime, sleep well.':'')));
       break;}
     case 'mndel':{
       var l3=S.log[cur]||[],j3=l3.findIndex(function(x){return x.id===sh.id});
