@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gaming Bank">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#17356E">
+<title>Gaming Bank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#17356E;        /* deep lapis */
+  --surface:#0C2048;   /* night-water panel */
+  --dark:#06122E;      /* block outline */
+  --ink:#F2FAFF;
+  --muted:#A9CBF0;
+  --line:#2F5CA8;
+  --btn:#3F7DE8;
+  --btn-lo:#2352B5;
+  --accent:#5CE1E6;    /* diamond */
+  --gold:#FFD34D;
+  --danger:#FF7B7B;
+  --b-meal:#5CE1E6; --b-work:#4F86F7; --b-fam:#9CC8FF; --b-bonus:#FFD34D;
+  --on-hi:#06122E;
+  --scrim:rgba(3,10,30,.7);
+  --pix:'Press Start 2P','Courier New',ui-monospace,monospace;
+  --body:'VT323','Courier New',ui-monospace,Menlo,monospace;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;color:var(--ink);font:21px/1.2 var(--body);font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%;
+  background-color:var(--bg);
+  background-image:linear-gradient(45deg,rgba(255,255,255,.035) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.035) 75%),linear-gradient(45deg,rgba(255,255,255,.035) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.035) 75%);
+  background-size:32px 32px;background-position:0 0,16px 16px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:520px;margin:0 auto;padding:14px 16px 60px}
+h1,h2,h3{margin:0;font-family:var(--pix);font-weight:400;line-height:1.35}
+/* beveled block look */
+.blk{border:4px solid var(--dark);box-shadow:inset 4px 4px 0 rgba(255,255,255,.14),inset -4px -4px 0 rgba(0,0,0,.35),0 4px 0 var(--dark)}
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}
+.top h1{font-size:18px;color:var(--accent);text-shadow:3px 3px 0 var(--dark)}
+.iconbtn{width:46px;height:46px;display:grid;place-items:center;color:var(--ink);background:var(--btn);border:4px solid var(--dark);box-shadow:inset 3px 3px 0 rgba(255,255,255,.3),inset -3px -3px 0 rgba(0,0,0,.3)}
+.iconbtn:active{transform:translateY(2px);background:var(--btn-lo)}
+.iconbtn svg{width:22px;height:22px}
+.datenav{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.datenav .mid{text-align:center;line-height:1.1}
+.datenav .mid strong{display:block;font-family:var(--pix);font-weight:400;font-size:14px;margin-bottom:6px}
+.datenav .mid span{color:var(--muted);font-size:20px}
+.linkbtn{color:var(--muted);font-size:20px;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+/* panels */
+.bank,.sheet,.group{background:var(--surface)}
+.bank{margin-top:18px;padding:16px;border:4px solid var(--dark);box-shadow:inset 4px 4px 0 rgba(255,255,255,.1),inset -4px -4px 0 rgba(0,0,0,.4),0 4px 0 var(--dark)}
+.group{margin-top:22px;padding:14px 14px 8px;border:4px solid var(--dark);box-shadow:inset 4px 4px 0 rgba(255,255,255,.08),inset -4px -4px 0 rgba(0,0,0,.35),0 4px 0 var(--dark)}
+.ghead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ghead h2{font-size:12px;color:var(--accent)}
+.bk-lbl{color:var(--muted);font-size:21px}
+.bk-num{font-family:var(--pix);font-size:38px;line-height:1.2;margin-top:6px;color:var(--ink);text-shadow:4px 4px 0 var(--dark)}
+.bk-num small{font-family:var(--body);font-size:22px;color:var(--muted);margin-left:8px;text-shadow:none}
+.bk-cap{color:var(--muted);font-size:20px;margin-top:4px}
+/* xp-bar style cap meter */
+.capbar{height:18px;background:var(--dark);margin-top:10px;border:3px solid var(--dark);position:relative;overflow:hidden}
+.capbar i{display:block;height:100%;background:var(--accent);box-shadow:inset 0 4px 0 rgba(255,255,255,.4);transition:width .35s steps(8)}
+.capbar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 10px,var(--dark) 10px 12px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{display:inline-flex;align-items:center;border:3px solid var(--line);padding:3px 9px;font-size:20px;color:var(--muted);background:var(--dark)}
+.chip.done{border-color:var(--accent);color:var(--ink);background:#0F3A6E}
+.chip.mult{border-style:dashed}
+.chip.mult.on{background:var(--gold);border:3px solid var(--dark);color:var(--on-hi);box-shadow:inset 3px 3px 0 rgba(255,255,255,.5),inset -3px -3px 0 rgba(0,0,0,.2)}
+.stack{display:flex;height:18px;background:var(--dark);border:3px solid var(--dark);margin-top:14px;overflow:hidden;gap:3px}
+.stack i{display:block;height:100%;box-shadow:inset 0 4px 0 rgba(255,255,255,.3)}
+.bk-legend{display:flex;flex-wrap:wrap;gap:2px 14px;color:var(--muted);font-size:20px;margin-top:8px}
+.bk-legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border:2px solid var(--dark)}
+.bk-sum{font-size:23px;margin-top:12px}
+.bk-note{color:var(--muted);font-size:20px;margin:8px 0 0}
+.bk-acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+/* buttons */
+.pill,.btn{background:var(--btn);color:#fff;border:4px solid var(--dark);box-shadow:inset 4px 4px 0 rgba(255,255,255,.3),inset -4px -4px 0 rgba(0,0,0,.3);text-shadow:2px 2px 0 rgba(6,18,46,.6);text-align:center}
+.pill{padding:8px 14px;font-size:22px;min-height:42px;display:inline-flex;align-items:center;gap:8px}
+.pill:active,.btn:active,.slot:active{transform:translateY(3px);background:var(--btn-lo)}
+.pill.ghost{background:#4C6CA8;box-shadow:inset 4px 4px 0 rgba(255,255,255,.22),inset -4px -4px 0 rgba(0,0,0,.3)}
+.pill svg{width:22px;height:22px}
+.btn{display:block;width:100%;padding:12px;font-size:24px;margin-top:18px}
+.btn.danger{background:#B13A4A;margin-top:12px}
+/* log slots */
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 10px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px 10px;background:var(--btn);border:4px solid var(--dark);box-shadow:inset 4px 4px 0 rgba(255,255,255,.3),inset -4px -4px 0 rgba(0,0,0,.3);text-align:center;font-size:20px;line-height:1.05;text-shadow:2px 2px 0 rgba(6,18,46,.6)}
+.slot svg{width:40px;height:40px;filter:drop-shadow(3px 3px 0 rgba(6,18,46,.6))}
+/* rows */
+.empty-line{color:var(--muted);padding:12px 0;border-top:3px dashed var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:11px 0;border-top:3px dashed var(--line)}
+.row:active{opacity:.6}
+.r-main{min-width:0;display:flex;flex-direction:column}
+.r-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:23px}
+.r-note{color:var(--muted);font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r-kcal{font-family:var(--pix);font-size:11px;white-space:nowrap;color:var(--accent)}
+.r-kcal.fam{color:var(--b-fam)}
+.r-kcal.game{color:var(--gold)}
+/* warnings, timer */
+.warn{background:rgba(255,211,77,.13);border:3px solid var(--gold);padding:8px 10px;font-size:20px;margin-top:12px}
+.warn.bad{background:rgba(255,123,123,.13);border-color:var(--danger)}
+.warn:empty{display:none}
+.timer{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--dark);padding:12px 14px;margin-top:14px;border:3px solid var(--line)}
+.timer span{color:var(--muted);font-size:19px;display:block}
+.timer b{font-family:var(--pix);font-size:22px;font-weight:400}
+.timer b.over{color:var(--danger)}
+.lk{color:var(--muted);font-size:20px;margin-top:8px}
+.lk:empty{display:none}
+.lk b{color:var(--ink)}
+.lk.err{color:var(--danger)}
+/* sheet */
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:10}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;max-height:90%;overflow:auto;z-index:11;
+  border:4px solid var(--dark);border-bottom:0;box-shadow:inset 4px 4px 0 rgba(255,255,255,.1);
+  padding:16px 16px calc(22px + env(safe-area-inset-bottom,0px));animation:up .2s steps(5)}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}.capbar i{transition:none}}
+[hidden]{display:none!important}
+.sh-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sh-head h2{font-size:14px;color:var(--accent)}
+.x{width:42px;height:42px;font-size:30px;line-height:1;display:grid;place-items:center;color:var(--ink);background:var(--btn);border:4px solid var(--dark);box-shadow:inset 3px 3px 0 rgba(255,255,255,.3),inset -3px -3px 0 rgba(0,0,0,.3)}
+.x:active{background:var(--btn-lo)}
+label.f{display:block;font-size:22px;margin:14px 0 6px;color:var(--ink)}
+.opt{color:var(--muted)}
+select,input,textarea{font:inherit;font-size:24px;padding:8px 12px;border:4px solid var(--dark);background:#0A1B40;color:var(--ink);box-shadow:inset 3px 3px 0 rgba(0,0,0,.5);border-radius:0}
+input,textarea{width:100%}
+textarea{min-height:92px;resize:vertical;font-size:20px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;text-align:center;padding:8px 0;font-size:22px;color:var(--ink);background:#4C6CA8;border:4px solid var(--dark);box-shadow:inset 3px 3px 0 rgba(255,255,255,.22),inset -3px -3px 0 rgba(0,0,0,.3)}
+.seg button.on{background:var(--accent);color:var(--on-hi);text-shadow:none;box-shadow:inset 3px 3px 0 rgba(255,255,255,.5),inset -3px -3px 0 rgba(0,0,0,.2)}
+.err{color:var(--danger);font-size:20px;min-height:18px;margin-top:8px}
+.small{color:var(--muted);font-size:20px;margin:8px 0 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair select{width:100%}
+.rules{margin:8px 0 0;padding-left:20px;color:var(--muted);font-size:20px}
+.rules li{margin-top:6px}
+h3.sec{font-size:12px;margin-top:22px;color:var(--accent)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));background:var(--gold);color:var(--on-hi);
+  padding:10px 16px;font-size:22px;z-index:20;max-width:90%;text-align:center;border:4px solid var(--dark);box-shadow:inset 3px 3px 0 rgba(255,255,255,.5),0 4px 0 var(--dark)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="scrim" id="scrim" data-act="close" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function(){
+'use strict';
+/* ---------- helpers ---------- */
+var KEY='gamingbank:v1';
+var $=function(s){return document.querySelector(s)};
+var uid=function(){return Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3)};
+var pad=function(n){return String(n).padStart(2,'0')};
+var dkey=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+var parseKey=function(k){var p=k.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])};
+var addDays=function(k,n){var d=parseKey(k);d.setDate(d.getDate()+n);return dkey(d)};
+var fmt=function(n){return Math.round(n).toLocaleString('en-US')};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var DOWL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var shortDate=function(k){var d=parseKey(k);return MON[d.getMonth()]+' '+d.getDate()};
+var clone=function(x){return JSON.parse(JSON.stringify(x))};
+
+/* BANK-ENGINE-START */
+/* Gaming Time Bank engine: pure functions, no DOM or app state. */
+var BANK_RULES={meal:10,work:30,fam:1,mult:1.25,mealCap:3,workCap:2,needM:2,needW:1,needF:30,minWork:30,cap:180,capMin:60,capMax:300};
+function bankNum(v){v=Number(v);return isFinite(v)&&v>0?v:0}
+function isHealthyMeal(e){return !!e&&e.kind==='food'&&e.healthy===true}
+function isLegitWorkout(e,R){
+  R=R||BANK_RULES;
+  return !!e&&e.kind==='ex'&&bankNum(e.mins)*(bankNum(e.qty)||1)>=R.minWork&&(e.intensity==='moderate'||e.intensity==='vigorous');
+}
+/* Earned = [(min(M,3) x 10) + (min(W,2) x 30) + (F x 1)] x C, C = 1.25 when M>=2, W>=1, F>=30 */
+function calculateDailyGamingBank(entries,R){
+  R=R||BANK_RULES;
+  var M=0,W=0,F=0,spent=0;
+  (entries||[]).forEach(function(e){
+    if(!e)return;
+    if(isHealthyMeal(e))M++;
+    else if(isLegitWorkout(e,R))W++;
+    else if(e.kind==='fam')F+=Math.round(bankNum(e.mins));
+    else if(e.kind==='game')spent+=Math.round(bankNum(e.mins));
+  });
+  var mC=Math.min(M,R.mealCap),wC=Math.min(W,R.workCap);
+  var nutrition=mC*R.meal,exercise=wC*R.work,family=F*R.fam,base=nutrition+exercise+family;
+  var balanced=M>=R.needM&&W>=R.needW&&F>=R.needF,mult=balanced?R.mult:1;
+  var earned=Math.round(base*mult);
+  return {meals:M,workouts:W,familyMins:F,mealsCounted:mC,workoutsCounted:wC,
+    nutrition:nutrition,exercise:exercise,family:family,base:base,
+    balanced:balanced,multiplier:mult,bonus:earned-Math.round(base),earned:earned,spent:spent};
+}
+/* Replays one day in the order entries were logged (entry.at), so the cap clamps
+   earnings the way it would have in real time, and edits or deletes recalculate. */
+function bankReplayDay(entries,startBal,cap,R){
+  R=R||BANK_RULES;
+  var es=(entries||[]).map(function(e,i){return {e:e,i:i}})
+    .sort(function(a,b){return ((Number(a.e&&a.e.at)||0)-(Number(b.e&&b.e.at)||0))||(a.i-b.i)})
+    .map(function(x){return x.e});
+  var bal=Math.max(0,Math.min(startBal,cap)),prev=0,seen=[],forfeited=0,deficit=0,credited=0;
+  es.forEach(function(e){
+    if(!e)return;
+    seen.push(e);
+    if(e.kind==='game'){
+      var m=Math.round(bankNum(e.mins));
+      if(m>bal)deficit+=m-bal;
+      bal=Math.max(0,bal-m);
+      return;
+    }
+    var now=calculateDailyGamingBank(seen,R).earned,d=now-prev;prev=now;
+    if(d>0){var c=Math.min(d,Math.max(0,cap-bal));credited+=c;forfeited+=d-c;bal+=c}
+  });
+  var sum=calculateDailyGamingBank(es,R);
+  sum.startBalance=startBal;sum.endBalance=bal;sum.credited=credited;sum.forfeited=forfeited;sum.deficit=deficit;sum.cap=cap;
+  return sum;
+}
+function bankCapOn(capLog,k,def){
+  var c=def;
+  (capLog||[]).forEach(function(x){if(x&&x.from<=k&&x.cap>0)c=x.cap});
+  return c;
+}
+/* Daily ledger from the bank's start date through `upto` (YYYY-MM-DD local keys). */
+function bankLedger(log,cfg,upto,R){
+  R=R||BANK_RULES;cfg=cfg||{};
+  var keys=Object.keys(log||{}).filter(function(k){return (!cfg.start||k>=cfg.start)&&k<=upto}).sort();
+  var bal=0,rows=[];
+  keys.forEach(function(k){
+    var r=bankReplayDay(log[k],bal,bankCapOn(cfg.capLog,k,cfg.cap||R.cap),R);
+    r.date=k;rows.push(r);bal=r.endBalance;
+  });
+  return {rows:rows,balance:bal};
+}
+/* BANK-ENGINE-END */
+
+/* ---------- state ---------- */
+var S={bank:null,log:{}};
+var todayKey=dkey(new Date()),cur=todayKey,sh=null;
+var TKEY='gamingbank:timer',T=null;
+function loadLocal(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&typeof o==='object'){S.bank=o.bank||null;S.log=o.log&&typeof o.log==='object'?o.log:{}}}}catch(e){}}
+function writeLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function ensureBank(){
+  var b=S.bank;
+  if(!b||typeof b!=='object'){S.bank={on:true,start:todayKey,cap:BANK_RULES.cap,capLog:[{from:todayKey,cap:BANK_RULES.cap}],bed:'21:00',curfew:60};writeLocal();return}
+  b.on=true;
+  if(!b.start)b.start=todayKey;
+  if(!(b.cap>=BANK_RULES.capMin&&b.cap<=BANK_RULES.capMax))b.cap=BANK_RULES.cap;
+  if(!Array.isArray(b.capLog))b.capLog=[{from:b.start,cap:b.cap}];
+  if(typeof b.bed!=='string')b.bed='21:00';
+  if(!(b.curfew>=0))b.curfew=60;
+}
+function bankDay(k){
+  var b=S.bank;
+  if(b.start&&k<b.start)return {before:true};
+  var L=bankLedger(S.log,b,addDays(k,-1));
+  var r=bankReplayDay(S.log[k]||[],L.balance,bankCapOn(b.capLog,k,b.cap));
+  r.date=k;return r;
+}
+function bedMins(){var p=/^(\d{1,2}):(\d{2})$/.exec((S.bank&&S.bank.bed)||'');return p?(+p[1])*60+(+p[2]):null}
+function bedLabel(){var m=bedMins();if(m===null)return '';var h=Math.floor(m/60),mm=m%60;return ((h+11)%12+1)+':'+pad(mm)+' '+(h<12?'AM':'PM')}
+function inCurfew(now){
+  var b=S.bank,bed=bedMins();if(!b||!(b.curfew>0)||bed===null)return false;
+  now=now||new Date();var n=now.getHours()*60+now.getMinutes(),st=(bed-b.curfew+1440*2)%1440;
+  return ((n-st+1440)%1440)<b.curfew+360;
+}
+function curfewHTML(){return '<div class="warn">It’s getting close to your '+bedLabel()+' bedtime. Screens this late can push sleep back, so maybe keep it short or save the minutes for tomorrow.</div>'}
+function loadTimer(){try{var r=localStorage.getItem(TKEY);T=r?JSON.parse(r):null;if(!T||!(T.start>0)||!(T.limit>=0))T=null}catch(e){T=null}}
+function saveTimer(){try{if(T)localStorage.setItem(TKEY,JSON.stringify(T));else localStorage.removeItem(TKEY)}catch(e){}}
+function timerLeft(){return T?Math.round(T.limit*60-(Date.now()-T.start)/1000):0}
+function clock(sec){var a=Math.abs(sec),h=Math.floor(a/3600),m=Math.floor(a%3600/60),x=a%60;return (sec<0?'+':'')+(h?h+':'+pad(m):m)+':'+pad(x)}
+var num=function(id){var v=parseFloat(($(id)||{}).value);return isFinite(v)&&v>=0?Math.round(v):null};
+var checked=function(id){var el=$(id);return !!(el&&el.checked)};
+
+var I={
+  left:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  right:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>'
+};
+
+function px(rows,pal){
+  var r='';rows.forEach(function(row,y){for(var x=0;x<row.length;x++){var c=row.charAt(x);if(pal[c])r+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+pal[c]+'"/>'}});
+  return '<svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">'+r+'</svg>';
+}
+var PIX={
+  apple:px(['...bgg..','.rrbrrr.','rwrrrrrr','rrrrrrrr','rrrrrrrr','rrrrrrrr','.rrrrrr.','..rr.rr.'],{r:'#FF5A5A',w:'#FFC2C2',b:'#7A4A21',g:'#5BD36B'}),
+  bolt:px(['....yyy.','...yyy..','..yyy...','.yyyyyy.','....yy..','...yy...','..yy....','..y.....'],{y:'#FFD34D'}),
+  heart:px(['.rr..rr.','rwrrrrrr','rrrrrrrr','rrrrrrrr','.rrrrrr.','..rrrr..','...rr...','........'],{r:'#FF6F91',w:'#FFD0DC'}),
+  gem:px(['..cccc..','.cwccdc.','cwcccddc','cccccddc','.cccddc.','..cddc..','...cc...','........'],{c:'#5CE1E6',w:'#FFFFFF',d:'#2BA6C9'})
+};
+/* ---------- views ---------- */
+function bankHTML(){
+  var b=S.bank,r=bankDay(cur),R=BANK_RULES,isT=cur===todayKey;
+  if(r.before)return '<section class="bank"><div class="bk-lbl">Gaming bank</div><p class="bk-note">Your gaming bank started on '+shortDate(b.start)+'. Days before that don’t earn minutes.</p></section>';
+  var avail=r.endBalance,capPct=Math.min(avail/r.cap,1)*100;
+  var chip=function(ok,txt){return '<span class="chip'+(ok?' done':'')+'">'+(ok?'✓ ':'')+txt+'</span>'};
+  var chips=chip(r.meals>=R.needM,Math.min(r.meals,R.needM)+'/'+R.needM+' meals')+
+    chip(r.workouts>=R.needW,Math.min(r.workouts,R.needW)+'/'+R.needW+' workout')+
+    chip(r.familyMins>=R.needF,Math.min(r.familyMins,R.needF)+'/'+R.needF+'m family')+
+    '<span class="chip mult'+(r.balanced?' on':'')+'">'+R.mult+'× '+(r.balanced?'active':'locked')+'</span>';
+  var need=[];
+  if(r.meals<R.needM)need.push((R.needM-r.meals)+' more healthy meal'+(R.needM-r.meals>1?'s':''));
+  if(r.workouts<R.needW)need.push('a workout');
+  if(r.familyMins<R.needF)need.push((R.needF-r.familyMins)+' min of family time');
+  var needTxt=need.join(need.length>2?', ':' and ').replace(/, ([^,]*)$/,', and $1');
+  var segs=[['meal',r.nutrition,'Meals'],['work',r.exercise,'Exercise'],['fam',r.family,'Family'],['bonus',r.bonus,'Bonus']];
+  var stack='<div class="stack" role="img" aria-label="Earned '+r.earned+' minutes">'+
+    (r.earned>0?segs.filter(function(x){return x[1]>0}).map(function(x){return '<i style="flex:'+x[1]+';background:var(--b-'+x[0]+')"></i>'}).join(''):'')+'</div>';
+  var legend='<div class="bk-legend">'+segs.map(function(x){return '<span><i style="background:var(--b-'+x[0]+')"></i>'+x[2]+' '+fmt(x[1])+'</span>'}).join('')+'</div>';
+  var notes='';
+  if(r.forfeited>0)notes+='<p class="bk-note">'+r.forfeited+' min earned while the bank was at the '+r.cap+' min cap weren’t banked.</p>';
+  if(r.deficit>0)notes+='<div class="warn bad">Played '+r.deficit+' min more than the bank had'+(isT?' today':' this day')+'. The balance stops at 0.</div>';
+  var timer='';
+  if(T){
+    var left=timerLeft();
+    timer='<div class="timer"><div><span>'+esc(T.title||'Gaming')+' · <em id="tm-word" style="font-style:normal">'+(left>=0?'time left':'over your balance')+'</em></span><b id="tm-clock" class="'+(left<0?'over':'')+'">'+clock(left)+'</b></div><button class="pill" data-act="tstop">Stop and log</button></div>'+(inCurfew()?curfewHTML():'');
+  }
+  return '<section class="bank"><div class="bk-top"><div><div class="bk-lbl">'+(isT?'Gaming bank':'Gaming bank at end of day')+'</div>'+
+    '<div class="bk-num">'+fmt(avail)+'<small>min available</small></div><div class="bk-cap">of '+r.cap+' min cap</div></div></div>'+
+    '<div class="capbar"><i style="width:'+capPct+'%"></i></div>'+timer+
+    '<div class="chips">'+chips+'</div>'+
+    (r.balanced?'<p class="bk-note">Balanced day: everything earned '+(isT?'today':'this day')+' counts '+R.mult+'×.</p>':'<p class="bk-note">For '+R.mult+'× on the whole day: '+esc(needTxt)+'.</p>')+
+    stack+legend+
+    '<div class="bk-sum">Earned <b>'+fmt(r.earned)+' min</b> · played <b>'+fmt(r.spent)+' min</b></div>'+notes+
+    '<div class="bk-acts"><button class="pill" data-act="cashin">'+PIX.gem+'Cash in gaming time</button></div></section>';
+}
+function logButtons(){
+  return '<section class="group"><div class="ghead"><h2>Log something</h2></div>'+
+    '<div class="slots"><button class="slot" data-act="addmeal">'+PIX.apple+'Healthy meal</button><button class="slot" data-act="addex">'+PIX.bolt+'Exercise</button><button class="slot" data-act="famlog">'+PIX.heart+'Family time</button></div></section>';
+}
+function rowHTML(e,r){
+  var R=BANK_RULES,name,sub='',val,cls;
+  if(e.kind==='food'){name='Healthy meal';val='+'+R.meal+' min';cls='';
+    var idx=0,n=0;(S.log[cur]||[]).forEach(function(x){if(isHealthyMeal(x)){n++;if(x===e)idx=n}});
+    if(idx>R.mealCap){val='0 min';sub='Only '+R.mealCap+' meals a day earn minutes'}}
+  else if(e.kind==='ex'){name='Exercise · '+fmt(e.mins)+' min';sub=(e.intensity||'light')+(isLegitWorkout(e)?'':' · not enough to earn yet');val=isLegitWorkout(e)?'+'+R.work+' min':'0 min';cls=''}
+  else if(e.kind==='fam'){name=e.note||'Family time';sub=e.note?'Family time':'';val='+'+fmt(bankNum(e.mins))+' min';cls='fam'}
+  else {name=e.name||'Gaming';sub=e.note||'';val='−'+fmt(bankNum(e.mins))+' min';cls='game'}
+  return '<button class="row" data-act="editentry" data-id="'+e.id+'"><span class="r-main"><span class="r-name">'+esc(name)+'</span>'+(sub?'<span class="r-note">'+esc(sub)+'</span>':'')+'</span><span class="r-kcal '+cls+'">'+val+'</span></button>';
+}
+function logHTML(){
+  var es=(S.log[cur]||[]).slice().sort(function(a,b){return (a.at||0)-(b.at||0)});
+  return '<section class="group"><div class="ghead"><h2>'+(cur===todayKey?'Today’s log':'Log for '+shortDate(cur))+'</h2></div>'+
+    (es.length?es.map(rowHTML).join(''):'<div class="empty-line">Nothing logged yet.</div>')+'</section>';
+}
+function recentHTML(){
+  var rows=[],b=S.bank;
+  for(var i=0;i<7;i++){
+    var k=addDays(todayKey,-i),r=bankDay(k);
+    if(r.before)break;
+    rows.push('<button class="row" data-act="goday" data-key="'+k+'"><span class="r-main"><span class="r-name">'+(i===0?'Today':i===1?'Yesterday':DOWL[parseKey(k).getDay()])+'</span><span class="r-note">'+shortDate(k)+' · earned '+fmt(r.earned)+' · played '+fmt(r.spent)+'</span></span><span class="r-kcal">'+fmt(r.endBalance)+' left</span></button>');
+  }
+  return rows.length?'<section class="group"><div class="ghead"><h2>Last 7 days</h2></div>'+rows.join('')+'</section>':'';
+}
+function todayHTML(){
+  var d=parseKey(cur),isToday=cur===todayKey;
+  var head=isToday?'Today':(cur===addDays(todayKey,-1)?'Yesterday':DOWL[d.getDay()]);
+  return '<div class="top"><h1>Gaming Bank</h1><button class="iconbtn" data-act="goal" aria-label="Settings">'+I.gear+'</button></div>'+
+    '<div class="datenav"><button class="iconbtn" data-act="prevday" aria-label="Previous day">'+I.left+'</button>'+
+    '<div class="mid"><strong>'+head+'</strong><span>'+DOWL[d.getDay()].slice(0,3)+', '+shortDate(cur)+', '+d.getFullYear()+'</span></div>'+
+    '<button class="iconbtn" data-act="nextday" aria-label="Next day">'+I.right+'</button></div>'+
+    (isToday?'':'<div style="text-align:center"><button class="linkbtn" data-act="gotoday">Back to today</button></div>')+
+    bankHTML()+logButtons()+logHTML()+recentHTML();
+}
+function render(){$('#app').innerHTML=todayHTML()}
+
+/* ---------- sheets ---------- */
+function fitSheet(){
+  var el=$('#sheet'),vv=window.visualViewport;
+  if(!el||el.hidden)return;
+  if(!vv){el.style.bottom='';el.style.maxHeight='';return}
+  var covered=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
+  if(covered<120){el.style.bottom='';el.style.maxHeight='';return}
+  el.style.bottom=covered+'px';el.style.maxHeight=Math.round(vv.height*0.92)+'px';
+}
+function openSheet(html){$('#sheet').innerHTML=html;$('#sheet').hidden=false;$('#scrim').hidden=false;$('#sheet').scrollTop=0;fitSheet()}
+function closeSheet(){sh=null;$('#sheet').style.bottom='';$('#sheet').style.maxHeight='';$('#sheet').hidden=true;$('#scrim').hidden=true;$('#sheet').innerHTML=''}
+function sheetErr(m){var e=$('#sh-err');if(e)e.textContent=m||''}
+var toastT;
+function toast(m){var t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},2200)}
+function findEntry(id){return (S.log[cur]||[]).filter(function(x){return x.id===id})[0]}
+function save(){writeLocal()}
+function push(en){(S.log[cur]=S.log[cur]||[]).push(en);save()}
+
+function openEx(id){
+  var e=id?findEntry(id):null,v=e?Math.round(bankNum(e.mins)):30,iv=e?(e.intensity||'moderate'):'moderate';
+  sh={type:'ex',id:id||null,inte:iv};
+  var segs=[20,30,45,60].map(function(q){return '<button data-act="mnpreset" data-m="'+q+'" class="'+(q===v?'on':'')+'">'+q+'m</button>'}).join('');
+  var ints=[['light','Light'],['moderate','Moderate'],['vigorous','Vigorous']].map(function(x){return '<button data-act="setint" data-v="'+x[0]+'" class="'+(x[0]===iv?'on':'')+'">'+x[1]+'</button>'}).join('');
+  openSheet('<div class="sh-head"><h2>'+(e?'Edit exercise':'Log exercise')+'</h2><button class="x" data-act="close" aria-label="Close">×</button></div>'+
+    '<p class="small" style="margin-top:0">'+BANK_RULES.minWork+'+ minutes at moderate or vigorous effort earns '+BANK_RULES.work+' gaming minutes, up to '+BANK_RULES.workCap+' workouts a day.</p>'+
+    '<div class="seg" id="mnseg" style="margin-top:14px">'+segs+'</div>'+
+    '<label class="f" for="mn-mins">Minutes</label><input id="mn-mins" type="number" inputmode="numeric" min="1" value="'+v+'">'+
+    '<label class="f">How hard</label><div class="seg" id="intseg">'+ints+'</div>'+
+    '<p class="small">Moderate: you can talk but not sing. Vigorous: you can only say a few words.</p>'+
+    '<div class="err" id="sh-err"></div><button class="btn" style="margin-top:6px" data-act="exsave">'+(e?'Save changes':'Log exercise')+'</button>'+
+    (e?'<button class="btn danger" data-act="mndel">Delete</button>':''));
+}
+function openMealEdit(id){
+  sh={type:'meal',id:id};
+  openSheet('<div class="sh-head"><h2>Healthy meal</h2><button class="x" data-act="close" aria-label="Close">×</button></div>'+
+    '<p class="small" style="margin-top:0">Logged as a healthy meal. Remove it if it was a mistake.</p><button class="btn danger" data-act="mndel">Remove this meal</button>');
+}
+function openFam(id){
+  var e=id?findEntry(id):null,v=e?Math.round(bankNum(e.mins)):30;
+  sh={type:'mins',kind:'fam',id:id||null};
+  var segs=[15,30,45,60].map(function(q){return '<button data-act="mnpreset" data-m="'+q+'" class="'+(q===v?'on':'')+'">'+q+'m</button>'}).join('');
+  openSheet('<div class="sh-head"><h2>'+(e?'Edit family time':'Log family time')+'</h2><button class="x" data-act="close" aria-label="Close">×</button></div>'+
+    '<p class="small" style="margin-top:0">Active, device-free time with family. Each minute earns '+BANK_RULES.fam+' gaming minute.</p>'+
+    '<div class="seg" id="mnseg" style="margin-top:14px">'+segs+'</div>'+
+    '<label class="f" for="mn-mins">Minutes</label><input id="mn-mins" type="number" inputmode="numeric" min="1" value="'+v+'">'+
+    '<label class="f" for="mn-note">What you did <span class="opt">(optional)</span></label><input id="mn-note" value="'+esc(e?e.note:'')+'" placeholder="Board game, family dinner, walk" autocomplete="off">'+
+    '<div class="err" id="sh-err"></div><button class="btn" style="margin-top:6px" data-act="mnsave">'+(e?'Save changes':'Log family time')+'</button>'+
+    (e?'<button class="btn danger" data-act="mndel">Delete</button>':''));
+}
+function openCash(id){
+  var e=id?findEntry(id):null,r=bankDay(cur),avail=r&&!r.before?r.endBalance:0,isT=cur===todayKey;
+  sh={type:'mins',kind:'game',id:id||null,avail:avail,old:e?Math.round(bankNum(e.mins)):0,mode:'log'};
+  var curfew=isT&&inCurfew()?curfewHTML():'';
+  if(e){
+    openSheet('<div class="sh-head"><h2>Edit gaming session</h2><button class="x" data-act="close" aria-label="Close">×</button></div>'+
+      '<label class="f" for="mn-mins" style="margin-top:4px">Minutes played</label><input id="mn-mins" type="number" inputmode="numeric" min="1" value="'+sh.old+'"><div class="warn bad" id="mn-warn"></div>'+
+      '<label class="f" for="mn-note">Game <span class="opt">(optional)</span></label><input id="mn-note" value="'+esc(e.name==='Gaming'?'':e.name)+'" autocomplete="off">'+
+      '<div class="err" id="sh-err"></div><button class="btn" style="margin-top:6px" data-act="mnsave">Save changes</button><button class="btn danger" data-act="mndel">Delete</button>');
+    return;
+  }
+  var canTimer=isT&&!T;
+  openSheet('<div class="sh-head"><h2>Cash in gaming time</h2><button class="x" data-act="close" aria-label="Close">×</button></div>'+
+    '<div class="bk-num" style="font-size:38px">'+fmt(avail)+'<small>min available'+(isT?'':' on '+shortDate(cur))+'</small></div>'+curfew+
+    (T?'<p class="small">A timer is already running. Stop it on the main screen to log it.</p>':'')+
+    (canTimer?'<div class="seg" id="gmseg" style="margin-top:14px"><button class="on" data-act="gmode" data-v="log">Log played time</button><button data-act="gmode" data-v="timer">Start a timer</button></div>':'')+
+    '<div id="gm-log"><label class="f" for="mn-mins">Minutes played</label><input id="mn-mins" type="number" inputmode="numeric" min="1" placeholder="min"><div class="warn bad" id="mn-warn"></div></div>'+
+    '<div id="gm-timer" hidden><p class="small">Counts down from your '+fmt(avail)+' available minutes. When you stop it, the time you actually played is logged.</p></div>'+
+    '<label class="f" for="mn-note">Game <span class="opt">(optional)</span></label><input id="mn-note" placeholder="What are you playing?" autocomplete="off">'+
+    '<div class="err" id="sh-err"></div><button class="btn" style="margin-top:6px" id="gm-go" data-act="mnsave">Log time</button>');
+}
+function spendWarn(){
+  var w=$('#mn-warn');if(!w||!sh||sh.kind!=='game')return;
+  var v=parseFloat(($('#mn-mins')||{}).value),room=sh.avail+sh.old;
+  w.textContent=isFinite(v)&&v>room?'That’s '+fmt(v-room)+' min more than your bank has. You can still log it: the balance stops at 0 and the day shows as overdrawn.':'';
+}
+function openGoal(){
+  sh={type:'goal'};
+  var b=S.bank,R=BANK_RULES;
+  openSheet('<div class="sh-head"><h2>Settings</h2><button class="x" data-act="close" aria-label="Close">×</button></div>'+
+    '<div class="pair"><div><label class="f" for="bk-cap">Rollover cap (min)</label><input id="bk-cap" type="number" inputmode="numeric" min="'+R.capMin+'" max="'+R.capMax+'" step="10" value="'+(b.cap||R.cap)+'"></div>'+
+    '<div><label class="f" for="bk-bed">Target bedtime</label><input id="bk-bed" type="time" value="'+esc(b.bed||'21:00')+'"></div></div>'+
+    '<p class="small">The cap can be '+R.capMin+' to '+R.capMax+' minutes. Unused minutes roll over up to the cap, and minutes earned while the bank is full are lost.</p>'+
+    '<label class="f" for="bk-cur">Bedtime warning (minutes before bed)</label><input id="bk-cur" type="number" inputmode="numeric" min="0" max="240" value="'+(b.curfew>=0?b.curfew:60)+'">'+
+    '<p class="small">Shows a gentle reminder when cashing in close to bedtime. Set to 0 to turn it off.</p>'+
+    '<label class="f">How minutes are earned</label><ul class="rules">'+
+      '<li>Healthy meal: '+R.meal+' min each, up to '+R.mealCap+' a day</li>'+
+      '<li>Exercise of '+R.minWork+'+ min at moderate or vigorous effort: '+R.work+' min each, up to '+R.workCap+' a day</li>'+
+      '<li>Family time: '+R.fam+' min per minute</li>'+
+      '<li>Balanced day ('+R.needM+' healthy meals, '+R.needW+' workout and '+R.needF+' min of family time): the whole day’s minutes × '+R.mult+'</li>'+
+      '<li>Editing or deleting anything recalculates the day right away.</li></ul>'+
+    '<div class="err" id="sh-err"></div><button class="btn" style="margin-top:6px" data-act="goalsave">Save</button>'+backupHTML()+
+    '<p class="small" style="margin-top:18px">Your data is saved on this device only.</p>');
+}
+
+/* ---------- backup and restore ---------- */
+function backupJSON(){return JSON.stringify({app:'gaming-bank',version:1,exported:new Date().toISOString(),data:{bank:S.bank,log:S.log}})}
+function restoreBackup(txt){
+  var o=JSON.parse(String(txt||'').trim()),d=o&&o.data;
+  if(!o||o.app!=='gaming-bank'||!d||!d.log||typeof d.log!=='object')throw new Error('not a Gaming Bank backup');
+  var log={};
+  Object.keys(d.log).forEach(function(k){
+    if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&Array.isArray(d.log[k])){var es=d.log[k].filter(function(e){return e&&typeof e==='object'&&e.id&&e.kind});if(es.length)log[k]=es}
+  });
+  S.log=log;S.bank=d.bank&&typeof d.bank==='object'?clone(d.bank):null;ensureBank();writeLocal();
+  return Object.keys(log).length;
+}
+function backupHTML(){
+  return '<h3 class="sec" style="margin-top:26px">Backup</h3>'+
+    '<p class="small">Copy everything as text to keep somewhere safe, or paste a backup to restore it.</p>'+
+    '<div class="bk-acts"><button class="pill ghost" data-act="bkcopy">Copy backup</button><button class="pill ghost" data-act="bkpaste">Restore from backup</button></div><div id="bk-area"></div>';
+}
+
+/* ---------- actions ---------- */
+function act(a,t){
+  var d=t.dataset;
+  switch(a){
+    case 'prevday': cur=addDays(cur,-1);render();break;
+    case 'nextday': cur=addDays(cur,1);render();break;
+    case 'gotoday': cur=todayKey;render();break;
+    case 'goday': cur=d.key;render();window.scrollTo(0,0);break;
+    case 'close': closeSheet();break;
+    case 'addmeal':{
+      push({id:uid(),kind:'food',name:'Healthy meal',kcal:0,qty:1,healthy:true,at:Date.now()});render();
+      var r=bankDay(cur),n=(S.log[cur]||[]).filter(isHealthyMeal).length;
+      toast(n>BANK_RULES.mealCap?'Logged. Only '+BANK_RULES.mealCap+' meals a day earn minutes.':'Healthy meal logged. '+(r&&!r.before?r.endBalance:0)+' min available.');break;}
+    case 'addex': openEx(null);break;
+    case 'famlog': openFam(null);break;
+    case 'cashin': openCash(null);break;
+    case 'editentry':{
+      var fe=findEntry(d.id);if(!fe)break;
+      if(fe.kind==='fam')openFam(d.id);else if(fe.kind==='game')openCash(d.id);else if(fe.kind==='ex')openEx(d.id);else openMealEdit(d.id);break;}
+    case 'mnpreset':
+      $('#mn-mins').value=d.m;
+      document.querySelectorAll('#mnseg button').forEach(function(b){b.classList.toggle('on',b===t)});break;
+    case 'setint':
+      sh.inte=d.v;document.querySelectorAll('#intseg button').forEach(function(b){b.classList.toggle('on',b===t)});break;
+    case 'exsave':{
+      var em=num('#mn-mins');
+      if(!em){sheetErr('Enter the minutes.');break}
+      if(em>1440){sheetErr('That’s more than a whole day. Check the minutes.');break}
+      var wasNew=!sh.id,ee=wasNew?null:findEntry(sh.id);
+      if(ee){ee.mins=em;ee.intensity=sh.inte}
+      else push({id:uid(),kind:'ex',name:'Exercise',kcal:0,qty:1,mins:em,intensity:sh.inte,at:Date.now()});
+      save();closeSheet();render();
+      var ok=isLegitWorkout({kind:'ex',mins:em,intensity:sh.inte});
+      toast(ok?'Exercise logged. +'+BANK_RULES.work+' gaming min.':'Logged, but it needs '+BANK_RULES.minWork+'+ min at moderate or vigorous to earn minutes.');break;}
+    case 'gmode':{
+      sh.mode=d.v==='timer'?'timer':'log';
+      document.querySelectorAll('#gmseg button').forEach(function(b){b.classList.toggle('on',b===t)});
+      $('#gm-log').hidden=sh.mode==='timer';$('#gm-timer').hidden=sh.mode!=='timer';
+      var go=$('#gm-go');go.textContent=sh.mode==='timer'?'Start timer':'Log time';go.dataset.act=sh.mode==='timer'?'tstart':'mnsave';sheetErr('');break;}
+    case 'mnsave':{
+      var mm=num('#mn-mins');
+      if(!mm){sheetErr('Enter the minutes.');break}
+      if(mm>1440){sheetErr('That’s more than a whole day. Check the minutes.');break}
+      var mnote=(($('#mn-note')||{}).value||'').trim().slice(0,120),mk=sh.kind,isNew=!sh.id;
+      if(!isNew){var me=findEntry(sh.id);if(me){me.mins=mm;if(mk==='fam')me.note=mnote;else me.name=mnote||'Gaming'}}
+      else push(mk==='fam'?{id:uid(),kind:'fam',name:'Family time',kcal:0,qty:1,mins:mm,note:mnote,at:Date.now()}
+                         :{id:uid(),kind:'game',name:mnote||'Gaming',kcal:0,qty:1,mins:mm,note:'',at:Date.now()});
+      var late=mk==='game'&&cur===todayKey&&inCurfew();
+      save();closeSheet();render();
+      var after=bankDay(cur);
+      toast(mk==='fam'?(isNew?'Logged '+mm+' min of family time':'Saved'):('Logged '+mm+' min. '+(after&&!after.before?after.endBalance:0)+' min left.'+(late?' It’s close to bedtime, sleep well.':'')));
+      break;}
+    case 'mndel':{
+      var l3=S.log[cur]||[],j3=l3.findIndex(function(x){return x.id===sh.id});
+      if(j3>=0)l3.splice(j3,1);if(!l3.length)delete S.log[cur];
+      save();closeSheet();render();toast('Removed. Gaming bank updated.');break;}
+    case 'tstart':{
+      if(T){sheetErr('A timer is already running.');break}
+      if(!(sh.avail>0)){sheetErr('Your bank is empty right now. Earn some minutes first, or log time you already played.');break}
+      T={start:Date.now(),day:todayKey,title:(($('#mn-note')||{}).value||'').trim().slice(0,120),limit:sh.avail,done:false};
+      saveTimer();closeSheet();cur=todayKey;render();window.scrollTo(0,0);toast('Timer started: '+T.limit+' min');break;}
+    case 'tstop':{
+      if(!T)break;
+      var tm=Math.round((Date.now()-T.start)/60000);
+      if(tm>=1){(S.log[T.day]=S.log[T.day]||[]).push({id:uid(),kind:'game',name:T.title||'Gaming',kcal:0,qty:1,mins:tm,note:'Timed session',at:T.start});save()}
+      T=null;saveTimer();render();toast(tm>=1?'Logged '+tm+' min of gaming.':'Stopped. Under a minute, so nothing was logged.');break;}
+    case 'goal': openGoal();break;
+    case 'goalsave':{
+      var bc=num('#bk-cap'),bbed=($('#bk-bed').value||'').trim(),bcur=num('#bk-cur');
+      if(bc===null||bc<BANK_RULES.capMin||bc>BANK_RULES.capMax){sheetErr('Set the gaming cap between '+BANK_RULES.capMin+' and '+BANK_RULES.capMax+' minutes.');break}
+      if(!/^\d{1,2}:\d{2}$/.test(bbed)){sheetErr('Set a bedtime, like 9:00 PM.');break}
+      if(bcur===null||bcur>240){sheetErr('Set the bedtime warning between 0 and 240 minutes.');break}
+      ensureBank();
+      var B=S.bank;B.bed=bbed.slice(0,5);B.curfew=bcur;
+      if(bc!==B.cap){B.capLog=B.capLog.filter(function(x){return x.from!==todayKey});B.capLog.push({from:todayKey,cap:bc});B.capLog.sort(function(x,y){return x.from<y.from?-1:1});B.cap=bc}
+      save();closeSheet();render();break;}
+    case 'bkcopy':{
+      var bj=backupJSON(),showBox=function(){
+        var x=$('#bk-area');if(!x)return;
+        x.innerHTML='<p class="small">Copy this text and keep it somewhere safe:</p><textarea id="bk-out" readonly style="margin-top:8px"></textarea>';
+        var ta=$('#bk-out');ta.value=bj;try{ta.focus();ta.select()}catch(e){}
+      };
+      try{navigator.clipboard.writeText(bj).then(function(){var x=$('#bk-area');if(x)x.innerHTML='<div class="lk"><b>Backup copied.</b> Paste it somewhere safe.</div>';toast('Backup copied')}).catch(showBox)}catch(e){showBox()}
+      break;}
+    case 'bkpaste':
+      if(sh)sh.restoreArmed=false;
+      $('#bk-area').innerHTML='<label class="f" for="bk-in">Paste your backup</label><textarea id="bk-in" placeholder="Paste the text from Copy backup"></textarea>'+
+        '<div class="lk err" id="bk-err"></div><button class="btn" style="margin-top:10px" data-act="bkrestore">Restore</button>';break;
+    case 'bkrestore':{
+      var bt=($('#bk-in')||{}).value||'',be=$('#bk-err');
+      try{var po=JSON.parse(bt.trim());if(!po||po.app!=='gaming-bank'||!po.data)throw new Error('x')}
+      catch(e){if(be)be.textContent='That doesn’t look like a Gaming Bank backup. Paste the whole text from Copy backup.';break}
+      if(!sh.restoreArmed){sh.restoreArmed=true;t.textContent='Tap again to replace everything on this device';if(be)be.textContent='This replaces all logged days and settings on this device.';break}
+      try{var nd=restoreBackup(bt);closeSheet();cur=todayKey;render();toast('Restored '+nd+' logged day'+(nd===1?'':'s'))}
+      catch(e){if(be)be.textContent='That backup couldn’t be read. Paste the whole text from Copy backup.'}
+      break;}
+  }
+}
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-act]');if(!t)return;
+  try{act(t.dataset.act,t)}catch(err){toast('Something went wrong: '+(err&&err.message?err.message:err))}
+});
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(t&&t.id==='bk-in'&&sh&&sh.restoreArmed){sh.restoreArmed=false;var rb=$('[data-act="bkrestore"]');if(rb)rb.textContent='Restore';var re=$('#bk-err');if(re)re.textContent=''}
+  if(!sh||!t)return;
+  if(sh.type==='mins'&&t.id==='mn-mins'){spendWarn();var v=t.value;document.querySelectorAll('#mnseg button').forEach(function(b){b.classList.toggle('on',b.dataset.m===v)})}
+  if(sh.type==='ex'&&t.id==='mn-mins'){var v2=t.value;document.querySelectorAll('#mnseg button').forEach(function(b){b.classList.toggle('on',b.dataset.m===v2)})}
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&sh){closeSheet();return}
+  if(e.key==='Enter'&&sh&&(sh.type==='mins'||sh.type==='ex')&&e.target&&/^mn-/.test(e.target.id||'')){
+    e.preventDefault();var b2=$('#gm-go')||$('[data-act="mnsave"]')||$('[data-act="exsave"]');if(b2)act(b2.dataset.act,b2);
+  }
+});
+document.addEventListener('mousedown',function(e){if(sh&&e.target.closest&&e.target.closest('#sheet button'))e.preventDefault()});
+document.addEventListener('focusin',function(e){
+  if(sh&&e.target&&e.target.closest&&e.target.closest('#sheet'))setTimeout(function(){fitSheet();try{e.target.scrollIntoView({block:'nearest'})}catch(x){}},300);
+});
+if(window.visualViewport){window.visualViewport.addEventListener('resize',fitSheet);window.visualViewport.addEventListener('scroll',fitSheet)}
+document.addEventListener('visibilitychange',function(){
+  if(!document.hidden){var n=dkey(new Date());if(n!==todayKey){if(cur===todayKey)cur=n;todayKey=n;render()}else render()}
+});
+setInterval(function(){
+  if(!T)return;
+  var left=timerLeft(),el=$('#tm-clock');
+  if(el){el.textContent=clock(left);el.classList.toggle('over',left<0);var w=$('#tm-word');if(w)w.textContent=left>=0?'time left':'over your balance'}
+  if(left<=0&&!T.done){T.done=true;saveTimer();toast('Gaming time is up.');try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(x){}}
+},1000);
+
+loadLocal();
+ensureBank();
+loadTimer();
+render();
+})();
+</script>
+</body>
+</html>
